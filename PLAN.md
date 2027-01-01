@@ -266,8 +266,9 @@ If the search test fails, add better common names first, then try Vectorize. Pai
 | 3 | Write the three tools and run them on this computer | **Done** |
 | 4 | Test (section 9) | Code tests **done**. Tests with real AI apps next |
 | 5 | Put it on Cloudflare at your domain, with a private address | **Done** |
-| 6 | A few people try it. Fix what goes wrong | |
-| 7 | Quiet public release | Needs final approval |
+| 6 | Landing page (`site/index.html`) | **Done** |
+| 7 | A few people try it. Fix what goes wrong | Now |
+| 8 | Quiet public release | Needs final approval |
 
 ### Quiet public release
 

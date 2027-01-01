@@ -8,6 +8,7 @@
   "workers_dev": false,
   "preview_urls": false,
   // To run your own copy online, use the database_id from "wrangler d1 create openlaw". Local use needs no account.
+  "assets": { "directory": "site", "binding": "ASSETS", "run_worker_first": true },
   "d1_databases": [{ "binding": "DB", "database_name": "openlaw", "database_id": "6715766d-73e5-4b39-b22a-e5cd501a90df" }],
   "ratelimits": [{ "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } }]
 }

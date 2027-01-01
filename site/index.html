@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openlaw: Sri Lankan conveyancing law for AI apps</title>
+<meta name="description" content="Let Claude, ChatGPT and other AI apps look up 57 Sri Lankan conveyancing statutes, with their amendments. Free, no login.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23173b30'/%3E%3Ctext x='16' y='24' font-size='24' font-family='serif' text-anchor='middle' fill='%23fff'%3E%C2%A7%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Instrument Sans"; src: url(assets/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Old Standard"; src: url(assets/old-standard.woff2) format("woff2"); font-display: swap; }
+:root { --ink: #12211b; --quiet: #4d5953; --green: #173b30; --leaf: #2a6350; --line: #d8dbd7; --gap: max(clamp(1.25rem, 5vw, 4.5rem), calc((100% - 76rem) / 2)); }   /* one left edge for the whole page */
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font: 1.0625rem/1.55 "Instrument Sans", system-ui, sans-serif; color: var(--ink); background: #fff; -webkit-text-size-adjust: 100%; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; border-radius: 4px; }
+h1, h2 { font-weight: 600; letter-spacing: -.022em; line-height: 1.06; text-wrap: balance; }
+h2 { font-size: clamp(1.9rem, 3.6vw, 2.9rem); }
+section { padding: clamp(3.25rem, 7vw, 6rem) var(--gap); }
+
+.hero { background: var(--green); color: #fff; }
+header { display: flex; justify-content: space-between; align-items: baseline; padding: 1.5rem var(--gap); }
+header .name { font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em; text-decoration: none; }
+nav { display: flex; gap: 1.5rem; }
+nav a { text-decoration: none; padding: .4rem 0; }
+nav a:hover { text-decoration: underline; }
+.opening { display: grid; grid-template-columns: 6fr 7fr; gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; padding: clamp(1.5rem, 4vw, 3.5rem) var(--gap) clamp(3.5rem, 7vw, 6rem); }
+h1 { font-size: clamp(2.4rem, 4.2vw, 3.8rem); }
+.offer p { margin: 1.35rem 0 1.9rem; font-size: 1.18rem; max-width: 30rem; color: #d5e0db; }
+.button { display: inline-block; font: inherit; font-weight: 600; background: var(--green); color: #fff; border: 0; border-radius: 6px; padding: .85rem 1.35rem; text-decoration: none; cursor: pointer; }
+.button:hover { background: #0d2a21; }
+.hero .button { background: #fff; color: var(--green); }
+.hero .button:hover { background: #dfe8e3; }
+.hero :focus-visible { outline-color: #fff; }
+.beside { margin-left: 1rem; color: #d5e0db; }
+
+.questions { display: none; }
+.js .questions { display: flex; flex-wrap: wrap; gap: .25rem 1.35rem; margin-bottom: 1.1rem; }
+.questions button { font: inherit; text-align: left; color: #b9cac2; background: none; border: 0; border-bottom: 2px solid transparent; padding: .45rem 0; cursor: pointer; transition: color .2s; }
+.questions button:hover { color: #fff; }
+.questions button[aria-selected="true"] { color: #fff; border-color: #fff; }
+.papers { display: grid; gap: 2rem; }
+.paper { background: #fdfdfb; color: var(--ink); padding: clamp(1.6rem, 4vw, 3.25rem); position: relative; box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / .45); }
+.paper::before { content: ""; position: absolute; inset: .65rem; border: 3px double #7f9d91; pointer-events: none; }
+.js .paper { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .25s; }
+.js .paper.on { visibility: visible; opacity: 1; }
+.act { font: 1.25rem/1.3 "Old Standard", Georgia, serif; text-align: center; padding-bottom: 1.5rem; }
+.law { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0 1.6rem; font: 1.3rem/1.5 "Old Standard", Georgia, serif; }
+.law .note { font-size: 1rem; line-height: 1.3; padding-top: .3rem; color: #33443c; }
+.changed { margin: 1.75rem 0 0 10.1rem; font-size: .98rem; line-height: 1.5; }
+.changed strong { display: block; color: var(--leaf); }
+
+.connect .top { display: grid; grid-template-columns: 5fr 8fr; gap: 1.5rem clamp(2rem, 6vw, 5.5rem); align-items: start; }
+.address { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; background: #edf1ee; border-radius: 8px; padding: 1.1rem 1.25rem; }
+.address output { font-size: clamp(1.05rem, 1.9vw, 1.4rem); font-weight: 600; overflow-wrap: anywhere; }
+dl { margin-top: .75rem; }
+dl > div { display: grid; grid-template-columns: 8rem 1fr; gap: .25rem 1.25rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+dl > div:last-child { border: 0; }
+dt { font-weight: 600; }
+dd { margin: 0; color: var(--quiet); }
+dd b { color: var(--ink); font-weight: 600; }
+code { font: .92rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); overflow-wrap: anywhere; }
+.copy { font: inherit; font-size: .95rem; font-weight: 600; color: var(--leaf); background: none; border: 0; padding: .35rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; display: none; }
+.js .copy { display: inline-block; }
+.js .address .button { display: inline-block; }
+.address .button { display: none; }
+
+.inside { background: #f3f4f2; }
+.inside .lead { margin-top: 1rem; max-width: 40rem; font-size: 1.15rem; }
+details { margin-top: 1.75rem; }
+summary { cursor: pointer; font-weight: 600; width: fit-content; padding: .4rem 0; }
+details ul { columns: 20rem 3; column-gap: 2.5rem; padding: 1.25rem 0 0; list-style: none; font-size: .98rem; }
+details[open] summary { margin-bottom: .25rem; }
+details li { break-inside: avoid; padding: .28rem 0; }
+details li span { color: var(--quiet); }
+.care { max-width: 46rem; }
+.care ul { padding: 0; margin-top: 1.5rem; list-style: none; }
+.care li { padding: .55rem 0; }
+footer { padding: 0 var(--gap) 2.5rem; color: var(--quiet); font-size: .95rem; }
+
+@media (max-width: 1040px) {
+  .opening, .connect .top { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .law { grid-template-columns: 1fr; font-size: 1.2rem; }
+  .law .note { padding: 0 0 .6rem; font-size: 1.05rem; }
+  .changed { margin-left: 0; }
+  .beside { display: block; margin: .9rem 0 0; }
+  dl > div { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <header>
+    <a class="name" href="#top" id="top">openlaw</a>
+    <nav aria-label="Page"><a href="#statutes">Statutes</a><a href="#connect">Connect</a></nav>
+  </header>
+  <div class="opening">
+    <div class="offer">
+      <h1>Let your AI read Sri Lankan conveyancing law</h1>
+      <p>openlaw lets Claude, ChatGPT and other AI apps look up 57 statutes and read each section with its amendments.</p>
+      <a class="button" href="#connect">Connect your app</a><span class="beside">Free. No login.</span>
+    </div>
+    <div>
+      <div class="questions" role="tablist" aria-label="Example questions">
+        <button role="tab" id="q0" aria-controls="p0">Notary’s warrant</button>
+        <button role="tab" id="q1" aria-controls="p1">Permit land</button>
+        <button role="tab" id="q2" aria-controls="p2">Deed of gift</button>
+      </div>
+      <div class="papers">
+      <article class="paper" role="tabpanel" id="p0" aria-labelledby="q0" data-section="1-1907/s20">
+        <p class="act">Notaries Ordinance No. 1 of 1907</p>
+        <div class="law"><p class="note">Cancellation of notary's warrant.</p><p><span class="no">20.</span> <span class="body">If any notary shall be lawfully convicted of any offence under this Ordinance, which, renders him unfit to be entrusted with any responsible office, or if any such person, being an attorney-at-law, shall be duly removed from the office of attorney-at-law, every such person shall become disqualified for the office of notary, and the warrant granted to him shall be cancelled.</span></p></div>
+        <div class="changed"><strong>Amended by Notaries (Amendment) Act No. 31 of 2022, section 10</strong><span data-section="31-2022/s10">Section 20 of the principal enactment is hereby amended by the substitution for the words "which, in the opinion of the Minister", of the words, "under this Ordinance, which".</span></div>
+      </article>
+      <article class="paper" role="tabpanel" id="p1" aria-labelledby="q1" data-section="19-1935/s161">
+        <p class="act">Land Development Ordinance No. 19 of 1935</p>
+        <div class="law"><p class="note">No prescriptive title to be acquired to land alienated under Ordinance.</p><p><span class="no">161.</span> <span class="body">No person shall, by possession of any land alienated on a permit, acquire any prescriptive title thereto against any other person or against the State.</span></p></div>
+        <div class="changed"><strong>Amended by Land Development (Amendment) Act No. 16 of 1969, section 78</strong><span data-section="16-1969/s78">Section 161 of the principal enactment is hereby amended by the substitution, for the words " permit or a grant,", of the word " permit,".</span></div>
+      </article>
+      <article class="paper" role="tabpanel" id="p2" aria-labelledby="q2" data-section="5-2017/s2">
+        <p class="act">Revocation of Irrevocable Deeds of Gift on the Ground of Gross Ingratitude Act No. 5 of 2017</p>
+        <div class="law"><p class="note">Revocation of an irrevocable deed of gift by a competent court.</p><p><span class="no">2.</span> <span class="body">An irrevocable deed of gift may be revoked on the ground of gross ingratitude, only on an Order made by a competent court, in an action filed by the donor of such deed against the donee to have the said deed revoked.</span></p></div>
+        <div class="changed"><strong>No amendments in our copy</strong></div>
+      </article>
+    </div>
+    </div>
+  </div>
+</div>
+
+<main>
+<section class="connect" id="connect" aria-labelledby="connect-title">
+  <div class="wrap top">
+    <div><h2 id="connect-title">Add openlaw to your app</h2></div>
+    <div>
+      <div class="address"><output id="address">this site’s address, then /mcp</output><button class="button" data-copy="address">Copy address</button></div>
+      <dl>
+        <div><dt>Claude</dt><dd>Open <b>Customize</b>, then <b>Connectors</b>. Choose <b>Add custom connector</b> and paste the address.</dd></div>
+        <div><dt>ChatGPT</dt><dd>Open <b>Plugins</b>, press <b>+</b>, then <b>Add custom MCP server</b>. Paste the address and choose <b>No authentication</b>. Some plans do not offer this.</dd></div>
+        <div><dt>Claude Code</dt><dd><code id="cc">claude mcp add --transport http openlaw <span data-address>ADDRESS</span></code><br><button class="copy" data-copy="cc">Copy command</button></dd></div>
+        <div><dt>Gemini CLI</dt><dd><code id="gc">gemini mcp add --transport http openlaw <span data-address>ADDRESS</span></code><br><button class="copy" data-copy="gc">Copy command</button></dd></div>
+        <div><dt>Then ask</dt><dd>“Using openlaw, what makes a deed of transfer valid in Sri Lanka?”</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="inside" id="statutes" aria-labelledby="statutes-title">
+  <div class="wrap">
+    <h2 id="statutes-title">57 statutes on land, deeds and wills</h2>
+    <p class="lead">They include the Prevention of Frauds, Notaries, Registration of Documents, Partition, Prescription and Land Development laws. There are no court cases, and not every statute is here.</p>
+    <details><summary>See all 57 statutes</summary><ul><li>Apartment Ownership Law <span>1973</span></li>
+      <li>Bank of Ceylon Ordinance <span>1938</span></li>
+      <li>Buddhist Temporalities Ordinance <span>1931</span></li>
+      <li>Civil Procedure Code <span>1889</span></li>
+      <li>Companies Act <span>2007</span></li>
+      <li>Deeds and Documents (Execution before Public Officers) Ordinance <span>1852</span></li>
+      <li>Definition of Boundaries Ordinance <span>1844</span></li>
+      <li>Evidence Ordinance <span>1895</span></li>
+      <li>Jaffna Matrimonial Rights and Inheritance Ordinance <span>1911</span></li>
+      <li>Kandyan Succession Ordinance <span>1917</span></li>
+      <li>Land (Restrictions on Alienation) Act <span>2014</span></li>
+      <li>Land Acquisition Act <span>1950</span></li>
+      <li>Land Development Ordinance <span>1935</span></li>
+      <li>Land Grants (Special Provisions) Act <span>1979</span></li>
+      <li>Land Reform Law <span>1972</span></li>
+      <li>Land Registers (Reconstructed Folios) Ordinance <span>1945</span></li>
+      <li>Land Settlement Ordinance <span>1931</span></li>
+      <li>Land Surveys Ordinance <span>1866</span></li>
+      <li>Lands Resumption Ordinance <span>1887</span></li>
+      <li>Local Authorities Housing Act <span>1964</span></li>
+      <li>Matrimonial Rights and Inheritance Ordinance <span>1876</span></li>
+      <li>Mortgage Act <span>1949</span></li>
+      <li>Municipal Councils Ordinance <span>1947</span></li>
+      <li>Muslim Intestate Succession Ordinance <span>1931</span></li>
+      <li>National Housing Act <span>1954</span></li>
+      <li>National Housing Development Authority Act <span>1979</span></li>
+      <li>Nindagama Lands Act <span>1968</span></li>
+      <li>Notaries Ordinance <span>1907</span></li>
+      <li>Partition Law <span>1977</span></li>
+      <li>Partnership Ordinance <span>1866</span></li>
+      <li>People's Bank Act <span>1961</span></li>
+      <li>Powers of Attorney Ordinance <span>1902</span></li>
+      <li>Pradeshiya Sabhas Act <span>1987</span></li>
+      <li>Prescription Ordinance <span>1871</span></li>
+      <li>Prevention of Frauds Ordinance <span>1840</span></li>
+      <li>Registration of Documents Ordinance <span>1927</span></li>
+      <li>Registration of Old Deeds and Instruments Ordinance <span>1947</span></li>
+      <li>Registration of Title Act <span>1998</span></li>
+      <li>Rent Act <span>1972</span></li>
+      <li>Revocation of Irrevocable Deeds of Gift on the Ground of Gross Ingratitude Act <span>2017</span></li>
+      <li>Sannases and Old Deeds Ordinance <span>1866</span></li>
+      <li>Stamp Duty (Special Provisions) Act <span>2006</span></li>
+      <li>Stamp Duty Act <span>1982</span></li>
+      <li>State Land (Claims) Ordinance <span>1931</span></li>
+      <li>State Lands Encroachments Ordinance <span>1840</span></li>
+      <li>State Lands Ordinance <span>1947</span></li>
+      <li>State Mortgage and Investment Bank Law <span>1975</span></li>
+      <li>Survey Act <span>2002</span></li>
+      <li>Surveyors Ordinance <span>1889</span></li>
+      <li>Tea and Rubber Estates (Control of Fragmentation) Act <span>1958</span></li>
+      <li>Thesawalamai Pre-emption Ordinance <span>1947</span></li>
+      <li>Town and Country Planning Ordinance <span>1946</span></li>
+      <li>Trusts Ordinance <span>1917</span></li>
+      <li>Urban Councils Ordinance <span>1939</span></li>
+      <li>Urban Development Authority Law <span>1978</span></li>
+      <li>Western Province Financial Statute <span>1990</span></li>
+      <li>Wills Ordinance <span>1844</span></li></ul></details>
+  </div>
+</section>
+
+<section aria-labelledby="care-title">
+  <div class="wrap"><div class="care">
+    <h2 id="care-title">Before you rely on it</h2>
+    <ul>
+      <li>This is not legal advice. Ask a lawyer or notary about your own case.</li>
+      <li>It is an unofficial copy. No lawyer has checked the text, and it may have scanning errors.</li>
+      <li>Some amendments may be missing. Check the official text before you use a section.</li>
+      <li>openlaw does not store your searches. Your AI app has its own rules, so leave out client names.</li>
+    </ul>
+  </div></div>
+</section>
+</main>
+<footer><div class="wrap">openlaw. Sri Lankan conveyancing statutes for AI apps.</div></footer>
+
+<script>
+document.documentElement.classList.add('js');
+if (location.protocol.startsWith('http')) {
+  const address = new URL('mcp', location.href).href;
+  document.getElementById('address').textContent = address;
+  document.querySelectorAll('[data-address]').forEach(e => e.textContent = address);
+}
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function show(tab, focus) {
+  for (const t of tabs) {
+    const on = t === tab, paper = document.getElementById(t.getAttribute('aria-controls'));
+    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; paper.classList.toggle('on', on);
+  }
+  if (focus) tab.focus();
+}
+tabs.forEach((t, i) => {
+  t.onclick = () => show(t);
+  t.onkeydown = e => { const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (step) { e.preventDefault(); show(tabs[(i + step + tabs.length) % tabs.length], true); } };
+});
+show(tabs[0]);
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+  const label = b.textContent, text = document.getElementById(b.dataset.copy).textContent;
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text to copy it'; }
+  setTimeout(() => b.textContent = label, 2000);
+});
+</script>
+</body>
+</html>

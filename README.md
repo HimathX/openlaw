@@ -36,7 +36,7 @@ claude mcp add --transport http openlaw http://localhost:8787/mcp
 
 ## How it works
 
-`data/law/*.jsonl` is the law text. `build/make-db.ts` checks it and turns it into one SQLite database. `src/tools.ts` has the three tools, and `src/server.ts` serves them on Cloudflare Workers with a D1 database. Search is SQLite's own keyword search. There is no AI model and no vector database.
+`data/law/*.jsonl` is the law text. `build/make-db.ts` checks it and turns it into one SQLite database. `src/tools.ts` has the three tools, and `src/server.ts` serves them on Cloudflare Workers with a D1 database. `site/` is the landing page. Search is SQLite's own keyword search. There is no AI model and no vector database.
 
 `npm test` checks that every section comes back exactly as stored, among other things.
 

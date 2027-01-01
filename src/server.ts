@@ -1,4 +1,4 @@
-// Cloudflare Worker: the MCP endpoint and one plain page.
+// Cloudflare Worker: the MCP endpoint at /mcp and the page in site/.
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import { makeTools, type Db, type Result } from './tools.ts';
@@ -6,7 +6,8 @@ import { makeTools, type Db, type Result } from './tools.ts';
 interface Env {
   DB: Db;
   LIMITER?: { limit(o: { key: string }): Promise<{ success: boolean }> };
-  PATH_KEY?: string;      // while testing: the server answers only at /<PATH_KEY>/mcp
+  ASSETS: { fetch(request: Request): Promise<Response> };
+  PATH_KEY?: string;      // while private: codes, split by commas. The site answers only under /<code>/
 }
 
 const INSTRUCTIONS = `Sri Lankan conveyancing statutes with their amendments. Statutes only: no case law, and not every statute.
@@ -50,20 +51,16 @@ export function mcpServer(db: Db) {
   return server;
 }
 
-const PAGE = `openlaw: Sri Lankan conveyancing statutes for AI assistants (MCP server)
-
-Add this site's address followed by /mcp as a custom connector in Claude, ChatGPT or another MCP app. No login.
-
-Conveyancing statutes only. No case law. Not legal advice.
-This is an unofficial copy. It may contain errors and has not been checked by a lawyer.
-Searches are not stored. Do not type client names.
-`;
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url);
-    if (pathname === '/' && !env.PATH_KEY) return new Response(PAGE, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
-    if (pathname !== (env.PATH_KEY ? `/${env.PATH_KEY}/mcp` : '/mcp')) return new Response('Not found', { status: 404 });
+    const url = new URL(request.url);
+    if (env.PATH_KEY) {
+      const code = env.PATH_KEY.split(',').find(k => k && (url.pathname === `/${k}` || url.pathname.startsWith(`/${k}/`)));
+      if (!code) return new Response('Not found', { status: 404 });
+      if (url.pathname === `/${code}`) return Response.redirect(`${url.href}/`, 302);
+      url.pathname = url.pathname.slice(code.length + 1);
+    }
+    if (url.pathname !== '/mcp') return env.ASSETS.fetch(new Request(url, request));
     // Many people can share one address through Claude or ChatGPT, so the limit is generous (see wrangler.jsonc).
     if (env.LIMITER && !(await env.LIMITER.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' })).success)
       return new Response('Too many requests. Try again in a minute.', { status: 429, headers: { 'retry-after': '60' } });
