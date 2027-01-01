@@ -4,6 +4,7 @@ node_modules/
 .dev.vars
 .env
 *.db
+data/openlaw.sql
 *.db-*
 .DS_Store
 __pycache__/

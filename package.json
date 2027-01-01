@@ -1,0 +1,25 @@
+{
+  "name": "openlaw",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "db": "node build/make-db.ts && wrangler d1 execute openlaw --local --yes --file data/openlaw.sql",
+    "dev": "wrangler dev",
+    "test": "node build/make-db.ts && tsc && node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
+  }
+}

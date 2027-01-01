@@ -1,6 +1,6 @@
 # openlaw: plan for a Sri Lankan conveyancing law MCP server
 
-Draft 3, 1 January 2027. The server is not built yet. The only work done is parsing four laws (section 3).
+Draft 4, 1 January 2027. The database and the three tools are built and run on a local computer. Nothing is online yet.
 
 Labels: **[measured]** I ran it. **[read]** from a source in section 11. **[judgement]** my opinion.
 
@@ -24,7 +24,7 @@ An MCP server that lets Claude, ChatGPT and Gemini find and read Sri Lankan conv
 | Name | openlaw |
 | Four laws without sections | Parse them. **Done** |
 | 22 statutes with headings only | Dropped |
-| Amendment markers with no stated type of change | Accepted as they are |
+| Amendment markers with no stated type of change | Accepted. 143 were filled in from the amending Acts |
 | Reading a section | Always show its amendments |
 | Where the text came from | Not named in results, data files or this plan |
 | Free indexing services | Use one only if it beats plain search |
@@ -46,6 +46,7 @@ An MCP server that lets Claude, ChatGPT and Gemini find and read Sri Lankan conv
 
 - No lawyer has checked the text. Results say so.
 - Some section numbers are missing. The largest gaps are the Civil Procedure Code (107 of 840) and the Land Development Ordinance (45 of 172). Some were repealed and some were lost in extraction.
+- 127 amending Acts are also held, as 1,390 sections that can be read by ID.
 - We have the dates of older versions of sections, but not their wording.
 
 ---
@@ -127,7 +128,7 @@ This was a small test. I wrote the queries myself, no lawyer has approved the an
 ```
 our statute files  ->  text and amendments only
                             |
-                   build/   Python: check, clean, make openlaw.db
+                   build/   Python: check, clean, make openlaw.sql
                             |
                    Cloudflare D1 (database)
                             |
@@ -153,7 +154,7 @@ Start a **new repository** with no older history in it.
 
 | Tool | What it does | Inputs |
 |---|---|---|
-| `search_law` | Finds sections by words | `searches`: 1 to 4 of {`query`, optional `act`}; `limit` (default 8) |
+| `search_law` | Finds sections by words | `searches`: 1 to 4 of {`query`, optional `act`}; `limit` (default 20) |
 | `read_sections` | Gives exact text **and amendments** | `ids`: up to 10; `part` for very long sections |
 | `browse_act` | Lists the Acts, or one Act's Parts and sections | optional `act`, optional `part` |
 
@@ -183,9 +184,11 @@ The text comes from our data. The section is shortened here, and scanning errors
 
 ### Showing amendments
 
-- 1,035 sections have at least one amendment. [measured]
-- We hold the amending wording for 1,051 of the 1,566 amendments (67%). For the rest we show the Act, section and year, and say the wording is not held. [measured]
-- This is cheap: about 60 extra tokens for a typical amended section, and 200 or fewer for nine in ten. That is with each amendment cut at 1,500 characters, and the result says when one is cut. [measured]
+- 1,110 sections have at least one amendment, 1,533 amendments in all. [measured]
+- Our text marks 1,393 of them. For 872 (63%) we show wording that names the section. For 69 we point to wording that may be the right one. For 452 we show the Act and section and say the wording is not held. [measured]
+- **140 amendments are not marked in our text at all.** We found them in the amending Acts. Results list them with a warning that the text may be out of date. Nine are from 2011 or later, all to the Registration of Documents Ordinance. Check those first. [measured]
+- When an amendment deals with a section we do not hold, the result names that amendment.
+- Long amending wording is cut at 1,500 characters. The result says so and gives the ID of the full text.
 - Some amending wording comes from poor scans and needs cleaning.
 - 66 amending Acts are not held. An official English PDF exists for 20 of them, including the 2024 Partition Law amendment. Add those.
 
@@ -193,7 +196,7 @@ The text comes from our data. The section is shortened here, and scanning errors
 
 - "Not in our copy" must never read as "no such law". Use separate messages for a missing section, a missing Act and no match.
 - Never cut a section silently. Long sections come in numbered parts.
-- Errors must help: "Unknown Act 'Notary Act'. Did you mean Notaries Ordinance (1-1907)?"
+- Errors must help: "Did you mean Notaries Ordinance (1-1907)?"
 - Plain text results, at most 20,000 characters.
 - Mark every tool read-only and give it a title. Claude's directory requires both, and ChatGPT treats unmarked tools as able to make changes. [read]
 
@@ -211,11 +214,14 @@ The text comes from our data. The section is shortened here, and scanning errors
 |---|---|
 | Database | about 10 MB. The free limit is 500 MB [measured, read] |
 | Search time | under 3 milliseconds on my computer, before network time [measured] |
-| Three tool descriptions | under 800 tokens [target] |
-| One search with 10 results | about 600 tokens [measured on a sample] |
-| Reading 4 typical sections with amendments | about 900 tokens [estimate] |
-| **Typical question** | **about 2,500 tokens** [estimate] |
-| Monthly cost | $0 expected, plus the domain |
+| Three tool descriptions | about 600 tokens |
+| One search with 20 results | about 900 tokens |
+| Reading 4 sections with amendments | about 2,000 tokens in one sample |
+| **Typical question** | **about 3,500 tokens** |
+| Free database limit | 5 million rows read a day. A search of all Acts for common words reads about 3,900 rows, so roughly 1,200 of those a day. A search inside one Act reads far fewer [measured locally] |
+| Monthly cost | $0 expected, plus the domain. Cloudflare's paid plan removes the daily limit if use grows |
+
+Token figures assume four characters to a token. [measured, then converted]
 
 **Connecting**
 
@@ -235,14 +241,17 @@ The text comes from our data. The section is shortened here, and scanning errors
 
 ## 9. Testing
 
-| Test | Pass mark |
-|---|---|
-| Data: unique IDs, no empty text, every amendment points to a real section | All, on every build |
-| Returned text equals stored text | 100% |
-| Bad input, unknown Acts, very long sections | Clear message every time |
-| Search: 73 exam questions, scored by question type | 75% of needed sections in the top 20 |
-| Questions about laws we do not hold (15) | The model says so in at least 13 |
-| Real use: about 40 questions in each app, with and without openlaw | Clearly more correct citations than the app's own web search |
+| Test | Pass mark | Result |
+|---|---|---|
+| Data: unique IDs, no empty text, every amendment points to a real Act | All, on every build | Pass |
+| Returned text equals stored text | 100% | Pass, all 6,096 |
+| Bad input, unknown Acts, very long sections | Clear message every time | Pass |
+| Works with older MCP apps and the July 2026 version | Both | Pass |
+| Search: 40 exam questions, short queries that name the Act | 75% of needed sections in the top 20 | 86% |
+| Questions about laws we do not hold (15) | The model says so in at least 13 | Not run |
+| Real use: about 40 questions in each app, with and without openlaw | Clearly more correct citations than the app's own web search | Not run |
+
+The search result is a small test. The queries were written by the same AI that built the search, and no lawyer has approved the answer labels. Without the Act's name, search finds 68%. With only 8 results it finds 62%, so the default is 20.
 
 If the search test fails, add better common names first, then try Vectorize. Paid model runs need your approval first.
 
@@ -253,9 +262,9 @@ If the search test fails, add better common names first, then try Vectorize. Pai
 | Step | Work | State |
 |---|---|---|
 | 1 | Parse the four laws | **Done** |
-| 2 | Join all 57 statutes, add and clean the amending wording, build the database | Next, after your approval |
-| 3 | Write the three tools and run them on this computer | |
-| 4 | Test (section 9) | |
+| 2 | Join all 57 statutes, add and clean the amending wording, build the database | **Done** |
+| 3 | Write the three tools and run them on this computer | **Done** |
+| 4 | Test (section 9) | Code tests **done**. Tests with real AI apps next |
 | 5 | Put it on Cloudflare at your domain, with a private address | Needs your domain and Cloudflare account |
 | 6 | A few people try it. Fix what goes wrong | |
 | 7 | Quiet public release | Needs final approval |
