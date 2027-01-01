@@ -1,0 +1,9 @@
+private/
+node_modules/
+.wrangler/
+.dev.vars
+.env
+*.db
+*.db-*
+.DS_Store
+__pycache__/
