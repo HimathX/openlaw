@@ -1,6 +1,6 @@
 # openlaw: plan for a Sri Lankan conveyancing law MCP server
 
-Draft 4, 1 January 2027. The database and the three tools are built and run on a local computer. Nothing is online yet.
+Draft 4, 1 January 2027. The database and the three tools are built and online at a private address for testing.
 
 Labels: **[measured]** I ran it. **[read]** from a source in section 11. **[judgement]** my opinion.
 
@@ -213,7 +213,7 @@ The text comes from our data. The section is shortened here, and scanning errors
 | Item | Figure |
 |---|---|
 | Database | about 10 MB. The free limit is 500 MB [measured, read] |
-| Search time | under 3 milliseconds on my computer, before network time [measured] |
+| Search time | under 3 milliseconds on my computer. 0.4 to 0.6 seconds online, including the network [measured] |
 | Three tool descriptions | about 600 tokens |
 | One search with 20 results | about 900 tokens |
 | Reading 4 sections with amendments | about 2,000 tokens in one sample |
@@ -265,7 +265,7 @@ If the search test fails, add better common names first, then try Vectorize. Pai
 | 2 | Join all 57 statutes, add and clean the amending wording, build the database | **Done** |
 | 3 | Write the three tools and run them on this computer | **Done** |
 | 4 | Test (section 9) | Code tests **done**. Tests with real AI apps next |
-| 5 | Put it on Cloudflare at your domain, with a private address | Needs your domain and Cloudflare account |
+| 5 | Put it on Cloudflare at your domain, with a private address | **Done** |
 | 6 | A few people try it. Fix what goes wrong | |
 | 7 | Quiet public release | Needs final approval |
 
